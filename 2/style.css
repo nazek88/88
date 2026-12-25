@@ -1,0 +1,388 @@
+/* Интерфейс в духе Photoshop / Pixelmator: тёмные панели, слои, свойства, холст */
+:root {
+  --app: #1f1f21;
+  --panel: #2d2d30;
+  --panel-2: #38383c;
+  --line: #141415;
+  --ink: #dcdcdf;
+  --muted: #8d8d93;
+  --accent: #ff8a1f;
+  --font: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --bar: 38px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 16px); }
+
+body {
+  background: var(--app);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- header = строка меню ---------- */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 1rem;
+  background: linear-gradient(#3b3b3f, #2f2f33);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+
+.traffic { display: flex; gap: 7px; }
+.traffic i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.traffic i:nth-child(2) { background: #febc2e; }
+.traffic i:nth-child(3) { background: #28c840; }
+
+.logo { font-weight: 700; text-decoration: none; }
+
+nav { display: flex; gap: 0.25rem; }
+
+nav a {
+  text-decoration: none;
+  padding: 0.2rem 0.65rem;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+nav a:hover { background: var(--accent); color: #1a1a1a; }
+
+.doc-title { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
+
+/* ---------- рабочая область ---------- */
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 44px 210px minmax(0, 1fr) 260px;
+  align-items: start;
+}
+
+.tools {
+  position: sticky;
+  top: var(--bar);
+  height: calc(100vh - var(--bar));
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 10px;
+}
+
+.tools span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--muted);
+}
+
+.tools .on { background: var(--accent); color: #1a1a1a; }
+
+.panel {
+  position: sticky;
+  top: var(--bar);
+  height: calc(100vh - var(--bar));
+  background: var(--panel);
+  overflow-y: auto;
+}
+
+.layers { border-right: 1px solid var(--line); }
+.props  { border-left: 1px solid var(--line); }
+
+.panel h2 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.6rem 0.9rem;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+}
+
+/* слои */
+.layers ul { list-style: none; }
+
+.layers li { border-bottom: 1px solid var(--line); }
+
+.layers li a,
+.layers li.locked {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.layers li a:hover { background: var(--panel-2); }
+.layers li:first-child a { background: rgba(255, 138, 31, 0.22); }
+.layers li.locked { color: var(--muted); }
+
+
+.eye { font-size: 0.6rem; color: var(--muted); }
+
+.thumb {
+  width: 34px;
+  height: 26px;
+  border: 1px solid #555;
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  background-color: #4a4a4e;
+  flex: none;
+}
+
+.t-cat  { background: radial-gradient(circle at 50% 40%, #b8a98f 0 35%, #6a6558 36% 60%, transparent 61%), #4a4a4e; }
+.t-text { background: #fff; color: #111; }
+.t-bg   { background: #e9ece8; }
+
+/* свойства */
+.props dl { padding: 0.75rem 0.9rem 1rem; }
+.props dt { font-size: 0.75rem; color: var(--muted); margin-top: 0.8rem; }
+.props dd { display: flex; gap: 6px; margin-top: 0.25rem; }
+
+.field {
+  flex: 1;
+  background: #1c1c1e;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.slider {
+  flex: 1;
+  height: 4px;
+  margin: 0.6rem 0;
+  background: #1c1c1e;
+  border-radius: 2px;
+  position: relative;
+}
+
+.slider i {
+  position: absolute;
+  inset: 0 0 0 0;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.slider i::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #eee;
+}
+
+.swatches { display: flex; gap: 6px; padding: 0.8rem 0.9rem; }
+.swatches i { width: 30px; height: 30px; border-radius: 4px; background: #fff; border: 1px solid #555; }
+.swatches i:nth-child(2) { background: #111; }
+.swatches i:nth-child(3) { background: var(--accent); }
+.swatches i:nth-child(4) { background: #9aa3a0; }
+.swatches i:nth-child(5) { background: #6b5d46; }
+
+/* ---------- холст ---------- */
+main {
+  min-width: 0;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  background: #19191b;
+}
+
+.canvas {
+  /* шахматка = прозрачность, как в графических редакторах */
+  background:
+    conic-gradient(#3a3a3d 25%, #2f2f32 0 50%, #3a3a3d 0 75%, #2f2f32 0) 0 0 / 24px 24px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.stage {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  --t: 8cqw;      /* верх рамки с текстом */
+  --h: 24cqw;      /* высота рамки */
+}
+
+/* кот: прижат к левому краю, вырезан без фона */
+.stage img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 84%;
+  width: auto;
+  z-index: 1;
+}
+
+/* надпись Portfolio: как в прошлой версии — белый жирный текст в рамке выделения */
+.stage h1 {
+  position: absolute;
+  top: var(--t);
+  left: 0;
+  right: 0;
+  height: var(--h);
+  line-height: var(--h);
+  text-align: center;
+  font-size: 23cqw;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: #fff;
+  z-index: 0;
+}
+
+.frame {
+  position: absolute;
+  top: var(--t);
+  left: 2%;
+  right: 2%;
+  height: var(--h);
+  border: 1px solid var(--accent);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 8px 8px no-repeat,
+    linear-gradient(#fff, #fff) 100% 0 / 8px 8px no-repeat,
+    linear-gradient(#fff, #fff) 0 100% / 8px 8px no-repeat,
+    linear-gradient(#fff, #fff) 100% 100% / 8px 8px no-repeat,
+    linear-gradient(#fff, #fff) 50% 0 / 8px 8px no-repeat,
+    linear-gradient(#fff, #fff) 50% 100% / 8px 8px no-repeat,
+    linear-gradient(#fff, #fff) 0 50% / 8px 8px no-repeat,
+    linear-gradient(#fff, #fff) 100% 50% / 8px 8px no-repeat;
+}
+
+/* ---------- карточки-документы ---------- */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem 1.5rem;
+  max-width: 1008px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.card h2 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: -1.25rem -1.5rem 1.1rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px 6px 0 0;
+}
+
+.card p { max-width: 40rem; margin-bottom: 0.9rem; font-size: 1.05rem; }
+
+.highlight {
+  background: var(--accent);
+  color: #1a1a1a;
+  font-weight: 600;
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+}
+
+blockquote {
+  margin-top: 1.25rem;
+  padding: 0.8rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: #232326;
+  font-size: 1.15rem;
+  font-weight: 600;
+  max-width: 34rem;
+}
+
+blockquote cite {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.mail {
+  display: inline-block;
+  font-size: clamp(1rem, 3.2vw, 1.8rem);
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 2px solid var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.mail:hover { background: var(--accent); color: #1a1a1a; }
+
+/* ---------- footer = строка состояния ---------- */
+footer {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.4rem 1rem;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+footer .status { margin-left: auto; }
+footer nav a { color: var(--muted); padding: 0.1rem 0.5rem; }
+footer nav a:hover { color: #1a1a1a; }
+
+/* ---------- мобильные ---------- */
+@media (max-width: 1000px) {
+  .workspace { grid-template-columns: 44px minmax(0, 1fr); }
+  .props { display: none; }
+  .layers { display: none; }
+  .tools { grid-column: 1; }
+  main { grid-column: 2; }
+}
+
+@media (max-width: 640px) {
+  .workspace { grid-template-columns: 1fr; }
+  .tools { display: none; }
+  main { grid-column: 1; padding: 0.75rem; }
+  .doc-title, .traffic { display: none; }
+  header { gap: 0.5rem; }
+  footer { flex-wrap: wrap; gap: 0.5rem; }
+  footer .status { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
